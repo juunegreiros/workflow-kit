@@ -1,0 +1,5 @@
+.DS_Store
+proposals/
+feedback/*
+!feedback/README.md
+STATUS.md

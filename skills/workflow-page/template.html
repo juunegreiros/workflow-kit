@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{REPO}} pr review</title>
+<meta name="claude:search" content="A workflow page for one code repository. Work management cross-references tickets, specs and pull requests, shows what blocks what, and opens the spec of a picked ticket in a side panel. PR review shows each review round in six fixed tabs: issues, context, learnings, screenshots, history and other. Like a small project board plus a code review reader.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#5b636b,#9aa8ad);--rule:light-dark(#dfe3e6,#24323a);--teal:light-dark(#0b5d63,#5fc4c9);--band:#0b5d63;--panel:light-dark(#f4f7f7,#131e21);--warn:light-dark(#9a3b12,#ffb08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header h1{font:700 clamp(32px,5vw,52px)/1.05 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:#cfe7e8}
+nav{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+nav button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #6fb0b4;background:transparent;color:#fff;cursor:pointer}
+nav button[aria-current=page]{background:#fff;color:var(--band);border-color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+h2{font:700 clamp(24px,3vw,32px)/1.1 "Libre Caslon Text",Georgia,serif;margin:0 0 14px}
+h3{font-size:18px;margin:26px 0 10px}
+a{color:var(--teal)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:30px}
+.fig{padding:14px 12px 16px;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:700 40px/1 "Libre Caslon Text",Georgia,serif}
+.fig span{color:var(--mute);font-size:14px}
+.fig.hot b{color:var(--teal)}
+.wm{display:grid;grid-template-columns:minmax(260px,0.62fr) minmax(0,1.6fr);gap:28px;align-items:start}
+.wm .row{grid-template-columns:64px minmax(0,1fr);gap:4px 10px;padding:12px 8px}
+.wm .row .side{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;gap:6px 10px}
+.wm .row .after{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.wm .chain{grid-column:2}
+.pick{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.tree ul{list-style:none;margin:0;padding-left:26px;border-left:2px solid var(--rule)}
+.tree>ul{padding-left:0;border-left:0}
+.tree li{margin:8px 0}
+.node{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.node:hover{border-color:var(--teal)}
+.node.ref{border-style:dashed;color:var(--mute)}
+.node b{font-weight:600}
+.node .opt{flex-basis:100%}
+.tree li li>.node{position:relative}
+.tree li li>.node::before{content:"";position:absolute;left:-28px;top:50%;width:26px;border-top:2px solid var(--rule)}
+.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border-radius:10px;padding:20px 22px}
+.panel h1{font:700 26px/1.15 "Libre Caslon Text",Georgia,serif;margin:0 0 10px}
+button.row,button.ph{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);color:var(--ink);font:inherit;cursor:pointer}
+button.row[aria-current=true],button.ph[aria-current=true]{box-shadow:inset 4px 0 0 var(--teal);background:var(--panel)}
+button.row{padding-left:10px;padding-right:10px}
+button.ph{padding:12px 10px;border-top:0}
+button.ph h3{margin:0}
+.plan{margin-bottom:34px}
+.plan .meta{color:var(--mute);margin:-6px 0 14px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid var(--rule);align-items:start}
+.row .id{font-weight:600;color:var(--mute)}
+.row .t{font-weight:600}
+.row .after{color:var(--mute);font-size:15px}
+.row .side{text-align:right;font-size:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.chain{grid-column:2/4;font-size:14px;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--rule);font-size:13px;white-space:nowrap}
+.pill.ready{background:var(--teal);color:var(--bg);border-color:var(--teal);font-weight:600}
+.pill.merged{border-color:var(--teal);color:var(--teal)}
+.pill.wait{color:var(--warn);border-color:currentColor}
+.opt{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 10px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:500}
+.empty{background:var(--panel);padding:28px;border-radius:10px;max-width:720px}
+.empty p{margin:6px 0 0;color:var(--mute)}
+.rv{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px}
+.rv-list button{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-bottom:6px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.rv-list button[aria-current=true]{border-color:var(--teal);box-shadow:inset 4px 0 0 var(--teal)}
+.rv-side{display:flex;flex-direction:column;gap:10px}
+.rv-tabs{display:flex;gap:4px}
+.rv-tabs button{flex:1;min-height:40px;border:1px solid var(--rule);background:var(--bg);color:var(--mute);border-radius:8px;font:500 14px Inter,sans-serif;cursor:pointer}
+.rv-tabs button[aria-selected=true]{color:var(--ink);border-color:var(--teal);font-weight:600}
+.rv-side input,.pick input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif}
+.rv-list button .rt{display:block;font-weight:600}
+.rv-list button .rs{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:13px;color:var(--mute)}
+.rv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.rv-head h3{font:700 26px/1.15 "Libre Caslon Text",Georgia,serif;margin:0}
+.st{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.st.you{color:var(--warn)}.st.work{color:var(--teal)}.st.done{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{padding:2px 10px;border-radius:6px;background:var(--panel);font-size:13px}
+.chip b{font-weight:600;margin-right:4px;color:var(--mute)}
+.chip.sev.blocker{background:var(--warn);color:var(--bg)}.chip.sev.blocker b{color:inherit}
+.chip.p1{background:var(--warn);color:var(--bg)}.chip.p1 b{color:inherit}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:18px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:500 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.md{max-width:none}
+.md img{max-width:100%;border:1px solid var(--rule);border-radius:6px}
+.md pre{background:var(--panel);padding:12px;border-radius:6px;overflow-x:auto}
+.tw{overflow-x:auto}
+.md th:first-child{white-space:nowrap}
+.iss{margin:0 0 44px}
+.iss-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 16px;flex-wrap:wrap}
+.iss-h h3{flex:1 1 320px;font-size:28px;line-height:1.2;margin:0}
+.iss-h .st{margin-top:5px}
+.facts{display:grid;grid-template-columns:1.5fr 1.1fr .6fr .5fr 2.3fr;gap:10px 16px;margin:12px 0 14px;padding:12px 14px;background:var(--panel);border-radius:8px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:2px 0 0;font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.parts{table-layout:fixed;border-top:1px solid var(--rule)}
+.md .tw+h2{margin-top:40px}
+.md .parts>tbody>tr>th{width:170px;color:var(--ink);font-weight:600;font-size:15px;white-space:normal}
+.parts>tbody>tr>td>:first-child{margin-top:0}
+.parts>tbody>tr>td>:last-child{margin-bottom:0}
+.parts blockquote{margin:0;padding:2px 14px;background:var(--panel);border-radius:6px}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:900px){.wm{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}}
+@media(max-width:700px){.facts{grid-template-columns:1fr 1fr}.facts div:last-child{grid-column:1/-1}.parts,.parts>tbody,.parts>tbody>tr,.parts>tbody>tr>th,.parts>tbody>tr>td{display:block;width:auto}.md .parts>tbody>tr>th{border:0;padding-bottom:0;width:auto}.rv{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:70px minmax(0,1fr)}.row .side{grid-column:2;align-items:flex-start;text-align:left;flex-direction:row;flex-wrap:wrap}.chain{grid-column:2}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>{{REPO}}</h1>
+<p id="sub">Work management and PR review</p>
+<nav aria-label="Views"><button id="nav-work" data-v="work">Work management</button><button id="nav-reviews" data-v="reviews">PR review</button><button id="nav-tree" data-v="tree">Ticket tree</button></nav>
+</div></header>
+<main class="band"><div class="wrap">
+<section id="work"></section>
+<section id="reviews" hidden></section>
+<section id="tree" hidden></section>
+</div></main>
+<footer class="band foot"><div class="wrap" id="foot"></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+{
+const D=/*DATA*/null;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const META=/^\*\*(Severity|Impact|Effort|Risk[^*:]*|Priority|Area|Confidence|Who)[^*]*:\*\*.*$/gm;
+const chips=s=>String(s||'').replace(META,l=>'<div class="chips">'+l.split(/\s+·\s+/).map(c=>{const m=c.match(/^\*\*([^*]+?):\*\*\s*(.*)$/);if(!m)return '';const v=m[2].replace(/`/g,'');return '<span class="chip'+(/^p1/i.test(v)&&/priority/i.test(m[1])?' p1':'')+'"><b>'+e(m[1])+'</b>'+e(v)+'</span>'}).join('')+'</div>\n');
+const SEV=/^### ([FNQ]\d+): (Blocker|Non-blocker|Nit)([^:\n]*): (.+)$/gm;
+const sevChips=s=>String(s||'').replace(SEV,(l,id,sev,why,title)=>'### '+id+': '+title+'\n<div class="chips"><span class="chip sev '+sev.toLowerCase()+'"><b>Severity</b>'+e(sev+(why.trim()?' '+why.trim():''))+'</span></div>');
+const md=s=>{try{return DOMPurify.sanitize(marked.parse(s||'')).replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')}catch(x){return '<pre>'+e(s)+'</pre>'}};
+const $=i=>document.getElementById(i);
+const T=D.tickets;
+const by=s=>T.filter(t=>t.status===s).length;
+const ready=T.filter(t=>t.ready).length;
+$('sub').textContent='Work management, PR review and ticket tree · built '+D.built;
+$('foot').textContent='Built from the workflow folder (specs, plan action lists, reviews) and the repo\u2019s pull requests on GitHub, '+D.built+'. Rebuild to refresh.';
+
+const pill=t=>{
+  if(t.ready)return '<span class="pill ready">'+e(t.ready)+'</span>';
+  if(t.status==='Merged')return '<span class="pill merged">Merged</span>';
+  return '<span class="pill">'+e(t.status)+'</span>';
+};
+const prLink=p=>p?'<a href="'+e(p.url)+'">PR #'+e(p.number)+'</a> · '+e(p.state):'No PR';
+const row=t=>{
+  const w=t.waits_on||[];
+  const chain=w.length?'<span class="pill wait">Waits on '+w.map(e).join(', ')+'</span>':(t.blocked_by.length?'Blockers merged: '+t.blocked_by.map(e).join(', '):'');
+  return '<button class="row" data-k="'+e(t.id)+'" aria-current="'+(sel===t.id)+'"><div class="id">'+e(t.id)+'</div><div><div class="t">'+e(t.title)+(t.optional?' <span class="opt">optional</span>':'')+'</div>'+(t.after?'<div class="after">'+e(t.after.replace(/`/g,''))+'</div>':'')+'</div><div class="side">'+pill(t)+'<span>'+prLink(t.pr)+'</span><span class="opt">'+(t.spec?'Spec '+e(t.spec.version):'No spec yet')+(t.size?' · size '+e(t.size):'')+'</span></div>'+(chain?'<div class="chain">'+chain+'</div>':'')+'</button>';
+};
+const figs=[['Tickets',T.length],['Ready to build',ready,1],['Building',by('Building')],['In review',by('In review')],['Merged',by('Merged')]];
+let sel=(D.plans[0]||{}).id||(T[0]||{}).id||'',wtab='open',wq='';
+const isClosed=t=>t.status==='Merged'||t.status==='Closed'||!!(t.spec&&t.spec.closed);
+const wMatch=t=>(wtab==='closed')===isClosed(t)&&(!wq||(t.id+' '+t.title+' '+t.status).toLowerCase().includes(wq.toLowerCase()));
+const panel=()=>{
+  const p=D.plans.find(x=>x.id===sel);
+  if(p)return '<p class="opt">'+e(p.file)+'</p><div class="md">'+md(p.md)+'</div>';
+  const t=T.find(x=>x.id===sel);
+  if(!t)return '<p class="opt">Pick a ticket to see its spec.</p>';
+  const pr=t.pr?'<p><a href="'+e(t.pr.url)+'">PR #'+e(t.pr.number)+'</a> · '+e(t.pr.state)+'</p>':'';
+  if(t.spec)return '<p class="opt">'+e(t.spec.file)+(t.spec.closed?' (closed)':'')+'</p>'+pr+'<div class="md">'+md(t.spec.md)+'</div>';
+  return '<h1>'+e(t.id)+' · '+e(t.title)+'</h1>'+pr+'<p><b>No spec yet.</b> The planner writes it once the action list is approved.</p>'+(t.after?'<p><b>What a person can do after it:</b> '+e(t.after.replace(/`/g,''))+'</p>':'')+'<p>Blocked by: '+(t.blocked_by.length?t.blocked_by.map(e).join(', '):'None')+(t.size?' · Size '+e(t.size):'')+'</p>';
+};
+const listW=()=>{
+  let w='';
+  for(const p of D.plans){
+    const ts=T.filter(t=>t.parent===p.id&&wMatch(t));
+    const showPlan=wtab==='open'&&(!wq||(p.id+' '+p.title).toLowerCase().includes(wq.toLowerCase()));
+    if(!ts.length&&!showPlan)continue;
+    w+='<div class="plan">'+(wtab==='open'?'<button class="ph" data-k="'+e(p.id)+'" aria-current="'+(sel===p.id)+'"><h3>'+e(p.id)+' · '+e(p.title)+'</h3><span class="opt">Plan: '+e(p.status)+'</span></button>':'<h3>'+e(p.id)+' · '+e(p.title)+'</h3>')+(ts.map(row).join('')||'<p class="meta">No '+wtab+' tickets.</p>')+'</div>';
+  }
+  const loose=T.filter(t=>!D.plans.some(p=>p.id===t.parent)&&wMatch(t));
+  if(loose.length)w+='<div class="plan"><h3>Other tickets</h3>'+loose.map(row).join('')+'</div>';
+  if(!w)w='<p class="opt">'+(T.length?'No '+wtab+' tickets'+(wq?' match':'')+'.':'No tickets yet. Tickets show here from the plan\u2019s action list, the specs and Linear.')+'</p>';
+  return w};
+const drawW=()=>{
+const nOpen=T.filter(t=>!isClosed(t)).length;
+let w='<h2>Work management</h2><div class="figs">'+figs.map(f=>'<div class="fig'+(f[2]?' hot':'')+'"><b>'+f[1]+'</b><span>'+f[0]+'</span></div>').join('')+'</div><div class="wm"><div><div class="pick"><div class="rv-tabs" role="tablist"><button role="tab" data-wt="open" aria-selected="'+(wtab==='open')+'">Open ('+nOpen+')</button><button role="tab" data-wt="closed" aria-selected="'+(wtab==='closed')+'">Closed ('+(T.length-nOpen)+')</button></div><input type="search" id="wq" placeholder="Search tickets" aria-label="Search tickets" value="'+e(wq)+'"></div><div id="wml">'+listW()+'</div>';
+w+='</div><aside class="panel" aria-live="polite">'+panel()+'</aside></div>';
+$('work').innerHTML=w;
+};
+const drawT=()=>{
+  const O=T.filter(t=>!isClosed(t)),ids=new Set(O.map(t=>t.id));
+  const openBl=t=>t.blocked_by.filter(b=>ids.has(b));
+  const kids=id=>O.filter(t=>openBl(t).includes(id));
+  const node=(t,from,path)=>{
+    const ob=openBl(t),also=ob.filter(b=>b!==from),done=t.blocked_by.filter(b=>!ids.has(b));
+    if(seen.has(t.id))return '<li><button class="node ref" data-go="'+e(t.id)+'"><b>'+e(t.id)+'</b><span>'+e(t.title)+'</span><span class="opt">Also waits on '+e(from)+'. Its own tree is shown above.</span></button></li>';
+    seen.add(t.id);
+    const ks=path.includes(t.id)?[]:kids(t.id);
+    return '<li><button class="node" data-go="'+e(t.id)+'"><b>'+e(t.id)+'</b><span>'+e(t.title)+'</span>'+pill(t)+'<span class="opt">'+prLink(t.pr)+(also.length?' · also waits on '+also.map(e).join(', '):'')+(done.length?' · merged blockers: '+done.map(e).join(', '):'')+'</span></button>'+(ks.length?'<ul>'+ks.map(k=>node(k,t.id,path.concat(t.id))).join('')+'</ul>':'')+'</li>'};
+  const seen=new Set();const roots=O.filter(t=>!openBl(t).length);
+  $('tree').innerHTML='<h2>Ticket tree</h2><p class="opt">Open tickets only. A ticket under another waits on it; the top level has no open blocker, so it can be built or is in progress. A ticket with two open blockers shows in full under the first, and as a dashed link under the others. Pick one to open its spec.</p>'+(O.length?'<div class="tree"><ul>'+roots.map(t=>node(t,null,[])).join('')+'</ul></div>':'<div class="empty"><b>No open tickets.</b></div>')};
+
+
+const TABS=['Issues','Draft comments','Context','Learnings','Screenshots','History','Other'];
+const tabOf=h=>{h=h.toLowerCase();
+  if(/^draft/.test(h))return 'Draft comments';
+  if(/^(issues|findings|[fnq]\d+)/.test(h))return 'Issues';
+  if(/^context/.test(h))return 'Context';
+  if(/^learning/.test(h))return 'Learnings';
+  if(/^screenshot/.test(h))return 'Screenshots';
+  if(/^(history|your feedback|what changed)/.test(h))return 'History';
+  return 'Other'};
+const mdi=s=>{try{return DOMPurify.sanitize(marked.parseInline(s||''))}catch(x){return e(s)}};
+const stIssue=s=>/^(wait|ready)/i.test(s)?'you':/^closed/i.test(s)?'done':'work';
+// The issues table as {F1: {decision, state}}.
+const rowsOf=s=>{const L=String(s||'').split('\n').filter(l=>l.startsWith('|')).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));const h=(L[0]||[]).map(c=>c.toLowerCase()),o={};for(const c of L.slice(2))o[c[0]]={decision:c[h.indexOf('decision')]||'',state:c[h.indexOf('state')]||''};return o};
+const oldMd=s=>md(chips(sevChips(s)).replace(/<\/div>\n<div class="chips">/g,''));
+const issueHtml=(b,info)=>{
+  if(!/^#### Description$/m.test(b))return oldMd(b); // a review from before kit 0.1.23
+  const [,id,name]=b.match(/^### ([FNQ]\d+): (.+)/),[top,...parts]=b.split(/^(?=#### )/m),f={},i=info[id]||{};
+  for(const c of top.split('\n').slice(1).join(' ').split(/\s+·\s+(?=\*\*)/)){const m=c.trim().match(/^\*\*([^*:]+):\*\*\s*(.*)$/);if(m)f[m[1].toLowerCase()]=m[2]}
+  const facts=[['Status',i.state],['Decision',i.decision],['Blocker',f.blocker],['Effort',f.effort],['File',f.file]];
+  return '<section class="iss"><div class="iss-h"><h3>'+e(id)+': '+mdi(name)+'</h3>'+(i.state?'<span class="st '+stIssue(i.state)+'">'+e(i.state)+'</span>':'')+'</div><dl class="facts">'+facts.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+(mdi(x[1])||'Not set')+'</dd></div>').join('')+'</dl><table class="parts"><tbody>'+parts.map(p=>{const m=p.match(/^#### (.+)\n([\s\S]*)$/);return m?'<tr><th scope="row">'+e(m[1])+'</th><td>'+md(m[2])+'</td></tr>':''}).join('')+'</tbody></table></section>'};
+const split=r=>{
+  const out={};TABS.forEach(t=>out[t]='');
+  const parts=r.latest.split(/^(?=## )/m);
+  let head='';
+  let table='',intro='',other='',drafts='';const issues=[];
+  for(let p of parts){const m=p.match(/^## (.+)/);if(!m){head=p;continue}const t=tabOf(m[1]);
+    if(t==='Issues'){
+      // issues.md is the live issue table: it replaces the round's own copy of it
+      const tm=p.match(/^(?:\|.*(?:\n|$))+/m);
+      if(tm&&!table){table=r.issues||tm[0];p=p.replace(tm[0],'')}
+      for(const b of p.replace(/^## .+\n/,'').split(/^(?=### )/m)){
+        if(/^### Draft comments/.test(b))out['Draft comments']+=b.replace(/^### .+\n/,'## Draft comments\n')+'\n';
+        else if(/^### [FNQ]\d+: /.test(b)){issues.push(b);const d=b.match(/^#### Draft comment\n([\s\S]*)/m);if(d)drafts+=b.match(/^### .+\n/)[0]+d[1]+'\n'}
+        else if(/^### /.test(b))other+=b+'\n';
+        else if(b.trim())intro+=b+'\n'}
+      continue}
+    out[t]+=p+'\n'}
+  out.Other+=other;out['Draft comments']+=drafts;
+  const info=rowsOf(table||r.issues);
+  const html=md(table||r.issues)+md(intro)+(issues.length?'<h2>Issues</h2>'+issues.map(b=>issueHtml(b,info)).join(''):'');
+  if(r.log)out.History+='\n## Log\n'+r.log;
+  if(r.earlier.length)out.History+='\n\nEarlier rounds: '+r.earlier.join(', ');
+  return {head,out,html}};
+let curId='',tab='Issues',rq='',rtab='open';
+const stCls=s=>/you|approve|ready to merge/i.test(s)?'you':/merged|closed/i.test(s)?'done':'work';
+const visible=()=>D.reviews.filter(x=>(rtab==='closed')===x.closed&&(!rq||(x.id+' '+x.title+' '+x.state).toLowerCase().includes(rq.toLowerCase())));
+const listHtml=()=>{const V=visible();return V.length?V.map(x=>'<button data-r="'+e(x.id)+'" aria-current="'+(x.id===curId)+'"><span class="rt">'+e(x.id)+' · '+e(x.title)+'</span><span class="rs"><span class="st '+stCls(x.state)+'">'+e(x.state)+'</span><span>'+(x.round?'round '+x.round:'no round yet')+'</span></span></button>').join(''):'<p class="opt">No '+rtab+' tasks'+(rq?' match':'')+'.</p>'};
+const drawR=()=>{
+  const R=D.reviews,el=$('reviews');
+  if(!R.length){el.innerHTML='<h2>PR review</h2><div class="empty"><b>No reviews yet.</b><p>A task shows here once its builder writes reviews/&lt;ticket&gt;/&lt;ticket&gt; - PR review spec.md.</p></div>';return}
+  const nOpen=R.filter(x=>!x.closed).length;
+  if(!R.some(x=>x.id===curId)){const f=R.find(x=>(rtab==='closed')===x.closed)||R[0];curId=f.id;rtab=f.closed?'closed':'open'}
+  const r=R.find(x=>x.id===curId);
+  let main;
+  const prl=r.pr?'<a href="'+e(r.pr.url)+'">PR #'+e(r.pr.number)+'</a> · '+e(r.pr.state):'No PR yet';
+  const top='<div class="rv-head"><h3>'+e(r.id)+' · '+e(r.title)+'</h3><span class="st '+stCls(r.state)+'">'+e(r.state)+'</span></div><p class="opt">'+prl+(r.round?' · round '+r.round:'')+'</p>';
+  if(!r.latest){main=top+'<p>No review round yet. The PR review spec:</p><div class="md">'+md(r.spec)+'</div>'}
+  else{const {head,out,html}=split(r);out.Issues=html;const T2=TABS.filter(t=>t!=='Screenshots'||out[t].trim());if(!T2.includes(tab))tab='Issues';
+    main=top+'<div class="md">'+md(head.replace(/^# .+\n/,''))+'</div><div class="tabs" role="tablist">'+T2.map(t=>'<button role="tab" data-t="'+t+'" aria-selected="'+(t===tab)+'">'+t+'</button>').join('')+'</div><div class="md">'+(tab==='Issues'?html:oldMd(out[tab]))+(out[tab].trim()?'':'<p class="opt">Nothing in this tab for this round.</p>')+'</div>'}
+  el.innerHTML='<h2>PR review</h2><div class="rv"><div class="rv-side"><div class="rv-tabs" role="tablist"><button role="tab" data-rt="open" aria-selected="'+(rtab==='open')+'">Open ('+nOpen+')</button><button role="tab" data-rt="closed" aria-selected="'+(rtab==='closed')+'">Closed ('+(R.length-nOpen)+')</button></div><input type="search" id="rq" placeholder="Search tasks" aria-label="Search tasks" value="'+e(rq)+'"><div class="rv-list" id="rvl">'+listHtml()+'</div></div><div>'+main+'</div></div>';
+};
+drawW();
+$('work').addEventListener('click',ev=>{const t=ev.target.closest('button[data-wt]');if(t){wtab=t.dataset.wt;drawW();return}const b=ev.target.closest('button[data-k]');if(!b)return;sel=b.dataset.k;drawW()});
+$('work').addEventListener('input',ev=>{if(ev.target.id!=='wq')return;wq=ev.target.value;$('wml').innerHTML=listW()});
+$('tree').addEventListener('click',ev=>{const b=ev.target.closest('button[data-go]');if(!b)return;sel=b.dataset.go;const t=T.find(x=>x.id===sel);wtab=t&&isClosed(t)?'closed':'open';location.hash='#work';show()});
+$('reviews').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.r){curId=b.dataset.r;tab='Issues'}if(b.dataset.t)tab=b.dataset.t;if(b.dataset.rt){rtab=b.dataset.rt;const f=visible()[0];if(f)curId=f.id}drawR()});
+$('reviews').addEventListener('input',ev=>{if(ev.target.id!=='rq')return;rq=ev.target.value;$('rvl').innerHTML=listHtml()});
+const VIEWS=['work','reviews','tree'];
+const show=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'work';VIEWS.forEach(x=>{$(x).hidden=x!==v;$('nav-'+x).setAttribute('aria-current',x===v?'page':'false')});if(v==='work')drawW();if(v==='reviews')drawR();if(v==='tree')drawT()};
+document.querySelector('nav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){location.hash=b.dataset.v;show()}});
+addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>

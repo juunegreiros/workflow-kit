@@ -1,0 +1,13 @@
+# Changelog
+
+Newest first. `/kit-sync` copies the lines of each new version into the sync PR. A version that only helps new setups says `Sync: not needed`.
+
+## 0.2.0 · 2026-12-17
+- `AGENTS.md`, 16 general rules and 6 stack rules for Next.js, React and TypeScript.
+- 6 work modes: planner, builder, reviewer, designer, debugger, coordinator.
+- 12 skills: `kit-setup`, `kit-sync`, `plan`, `next-tickets`, `build`, `review-pr`, `post-review`, `fix-pr`, `close-ticket`, `bug-bash`, `continue`, `workflow-page`.
+- 9 templates in `templates/`: specs `default`, `bug`, `plan`, `pr-review`; results `default`, `plan`, `pr-review`, `pr-description`; the GitHub PR template.
+- The templates are inside the kit, in `templates/`.
+- New profile key `skill_levels`: who the Learnings part of a review is written for.
+- New feature branch mode: one branch and one PR for a whole feature, one commit per ticket (`rules/git-safety.md`, rule 1).
+- The workflow folder is read from the profile's `workflow_folder`.
