@@ -22,7 +22,7 @@
 | `commit_format` | `type(scope): summary (<ID>)` | Commit message |
 | `output_language` | {{English}} | Language of what agents write for people |
 | `workflow_folder` | `~/code/workflow/workflow-{{REPO}}/` | Specs, answers and reviews |
-| `skill_levels` | {{Mid-level developer}} | Who the Learnings part of a review is written for |
+| `skill_levels` | {{Mid-level developer}} | Who the Learnings part of a review is written for: how much each explanation says, never which topics it has |
 | `ui_library` | {{@toraline.tech/ui or the repo's own}} | Components to use first |
 
 ## Stack

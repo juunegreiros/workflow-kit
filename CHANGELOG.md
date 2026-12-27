@@ -2,6 +2,11 @@
 
 Newest first. `/kit-sync` copies the lines of each new version into the sync PR. A version that only helps new setups says `Sync: not needed`.
 
+## 0.3.0 · 2026-12-27
+- The Learnings part of a PR review explains every tool, language feature, concept and pattern the PR uses, in the order to learn them. Before, its content was not defined, so it covered mostly the review's findings. Those are now its last section, "Lessons from the review".
+- `skill_levels` decides how much each explanation says. It never removes a topic.
+- The workflow page prints a `CHECK` line when a topic has no explanation.
+
 ## 0.2.0 · 2026-12-17
 - `AGENTS.md`, 16 general rules and 6 stack rules for Next.js, React and TypeScript.
 - 6 work modes: planner, builder, reviewer, designer, debugger, coordinator.

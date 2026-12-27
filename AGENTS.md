@@ -1,6 +1,6 @@
 # Guidelines for {{OWNER_NAME}}'s projects
 
-Version 0.2.0 · Last updated 2026-12-17
+Version 0.3.0 · Last updated 2026-12-27
 
 For people: how code is written, reviewed and explained in every project that uses this kit.
 For agents: read every file below before you work. The repo's own `AGENTS.md` adds to these rules. When the two disagree, follow the repo and say so.
