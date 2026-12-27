@@ -61,6 +61,21 @@ Then tell {{OWNER_NAME}} what each note became ("your note 2 is now F3"). The no
 ## The Context tab
 Every round has the whole Context, not only what changed. Three sections come first, in this order: `### Context you need before reading` (plain English, the words and acronyms to know), `### What this PR does`, `### How the new flow works` (numbered steps). Then as many other sections as help.
 
+## The Learnings tab
+A reader who finishes it can explain the whole PR to someone else. It covers everything the PR uses, not only what the review found wrong. Three sections, in this order: `### Topics in this PR`, `### Topics explained`, `### Lessons from the review`.
+
+1. **Find the topics from the diff, not from memory.** Go through every changed file, and list each:
+   - **tool:** a package, a command, a service, a config file and each setting in it;
+   - **language feature:** syntax a reader may not know, for example `satisfies` or a Makefile function;
+   - **concept:** an idea the code depends on, for example idempotency or a foreign key;
+   - **pattern:** a way of organizing code, for example the repository layer.
+2. **Check that nothing is missing:** every changed file is in the "Where" of at least one topic. For a generated file (a lock file), the topic is what generates it.
+3. **Order them to learn:** a topic comes after the ones it needs, and "Learn first" names those.
+4. **Explain each one** under `#### <n>. <name>`, with the name and the number of the table.
+5. **Explained in an earlier PR of this repo:** keep its row and its heading. Write only `**Explained in:** <ticket id>` and the "In this PR" part.
+6. **The profile's `skill_levels`** decides how much each explanation says. It never removes a topic.
+7. **A re-review** copies the whole tab forward, and adds the topics of the new commits.
+
 ## Fixes that wait for a merge
 A fix that depends on another PR (a conflict, a shared file) goes to the builder only after that PR merges, so the builder starts from the merged base.
 

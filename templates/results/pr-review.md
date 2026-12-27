@@ -59,7 +59,25 @@ After:
 {{Then any other sections that help, for example "### Good stuff" or "### Files".}}
 
 ## Learnings
-{{Each item: what it is, file and line, the pattern, the antipattern, a link. Written for the profile's `skill_levels`.}}
+### Topics in this PR
+{{Every tool, language feature, concept and pattern the PR uses, also when nothing is wrong with it. In the order to learn them. How to find them all: `reference.md`, "The Learnings tab".}}
+
+| # | Topic | Kind | Where | Learn first |
+|---|---|---|---|---|
+| 1 | {{name}} | {{tool / language / concept / pattern}} | `{{path/to/file.ts:12}}` | {{topic numbers, or "Nothing"}} |
+
+### Topics explained
+
+#### 1. {{the same name as in the table}}
+- **What it is:** {{plain English, for someone who has never seen it}}
+- **Why this PR uses it:** {{the problem it solves here}}
+- **What else could do it:** {{the closest alternative, and the trade-off. "Nothing else" when there is no real choice}}
+- **In this PR:** {{file and line, the code, and what each line of it does}}
+- **Common mistake:** {{what people get wrong, and what happens then}}
+- **Read more:** {{a link to the official docs, opened and checked}}
+
+### Lessons from the review
+{{One line per lesson from an issue: the issue id, the pattern to follow, the antipattern to avoid. "None" when there are no issues.}}
 
 ## Screenshots
 {{Only for tickets with screens, taken on the reviewed commit and saved in `review-v<n>/`. Link each one as an image, `![what it shows](review-v<n>/file.png)`, with one line on what to look at. The page also shows any image in that folder the text doesn't link. Otherwise "None".}}
