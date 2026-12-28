@@ -114,6 +114,7 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .rv-list .micro .rt{font-weight:500}
 #planning .md h4{font-size:16px;margin:24px 0 8px}
 #planning .md svg{display:block;max-width:100%;height:auto;margin:12px 0}
+#planning .md a{overflow-wrap:anywhere}
 #planning .dec-g{font-size:16px;margin:24px 0 8px;color:var(--mute)}
 .dec{border-top:1px solid var(--rule)}
 .dec:last-child{border-bottom:1px solid var(--rule)}
@@ -359,10 +360,8 @@ const decisionsHtml=()=>{
   const groups=groupBy(decisions.filter(d=>inPick(d)&&!(hideDecided&&d.status===DECIDED)),'micro');
   const lines=groups.map(([m,l])=>(m&&!pick.micro?'<h4 class="dec-g">'+e(m)+'</h4>':'')+l.map(decisionHtml).join('')).join('');
   return '<label class="ck"><input type="checkbox" id="hide-decided" data-focus="filter"'+(hideDecided?' checked':'')+'> Hide the decided ones</label>'+(lines||'<p class="opt">Everything in this group is decided.</p>')};
-// "What is decided" comes from the decisions themselves, so the two tabs never disagree.
-const overviewHtml=()=>{
-  const done=decisions.filter(d=>inPick(d)&&d.status===DECIDED),o=overviews.find(x=>x.macro===pick.macro);
-  return '<h3>What is decided</h3>'+(done.length?'<table class="parts"><tbody>'+done.map(d=>'<tr><th scope="row">'+e(d.number)+' · '+e(d.title)+'</th><td>'+mdi(d.decision)+'</td></tr>').join('')+'</tbody></table>':'<p class="opt">Nothing yet.</p>')+'<h3>How it works</h3>'+(o?.body?md(o.body):'<p class="opt">Not written yet.</p>')};
+// The Overview shows only the document of the group: the decisions are in the Decisions tab.
+const overviewHtml=()=>{const o=overviews.find(x=>x.macro===pick.macro);return o?.body?md(o.body):'<p class="opt">Not written yet.</p>'};
 const drawP=()=>{
   const el=$('planning');
   if(!decisions.length){el.innerHTML='<h2>Planning</h2><p role="status">'+planNote+'</p>';return}

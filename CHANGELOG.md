@@ -2,6 +2,9 @@
 
 Newest first. `/kit-sync` copies the lines of each new version into the sync PR. A version that only helps new setups says `Sync: not needed`.
 
+## 0.4.1 · 2026-12-28
+- In Planning, the Overview tab no longer repeats the decisions: it shows only how the group works. The decisions are in the Decisions tab. A long link no longer makes the page wider than a phone screen.
+
 ## 0.4.0 · 2026-12-27
 - The shared files no longer name a person: they say "the user", the person who runs the session. The profile has no `owner_name` and `owner_email`, and commits use the name and email of each person's own git config. `/kit-sync` replaces the names in the copy and removes the two profile lines.
 - `/plan` is easier to read. The case where the tickets already exist has its own section. The check that the agent files are on the base branch is gone from the plan, because `/next-tickets` and `/build` already do it, right before the code starts.
