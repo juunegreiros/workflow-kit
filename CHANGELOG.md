@@ -8,7 +8,7 @@ Newest first. `/kit-sync` copies the lines of each new version into the sync PR.
 - Specs and plans no longer have "Approved by": the Status `Approved` is enough.
 
 ## 0.3.2 · 2026-12-27
-- The workflow page has a new first tab, Planning: the decisions of a plan in groups, one line per decision, and a click opens its details. A checkbox hides the decided ones. The decisions are saved in the page's database, so a change shows without a new build (`skills/workflow-page/SKILL.md`, "The decisions of Planning").
+- The workflow page has a new first tab, Planning: the decisions of a plan in groups, one line per decision, and a click opens its details. A checkbox hides the decided ones. Each group also has an Overview tab: what is decided, and how it works. All of it is saved in the page's database, so a change shows without a new build (`skills/workflow-page/SKILL.md`, "The decisions of Planning").
 - In a PR review, each issue is now one line that opens and closes, so the page is short to scan.
 
 ## 0.3.1 · 2026-12-27

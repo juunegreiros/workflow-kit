@@ -112,7 +112,8 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .rv-list .micro{margin-left:18px;width:calc(100% - 18px)}
 .rv-list .macro .rt{font-size:16px}
 .rv-list .micro .rt{font-weight:500}
-#planning .rv-head{margin-bottom:12px}
+#planning .md h4{font-size:16px;margin:24px 0 8px}
+#planning .md svg{display:block;max-width:100%;height:auto;margin:12px 0}
 #planning .dec-g{font-size:16px;margin:24px 0 8px;color:var(--mute)}
 .dec{border-top:1px solid var(--rule)}
 .dec:last-child{border-bottom:1px solid var(--rule)}
@@ -243,7 +244,7 @@ const rowsOf=s=>{const L=String(s||'').split('\n').filter(l=>l.startsWith('|')).
 const oldMd=s=>md(chips(sevChips(s)).replace(/<\/div>\n<div class="chips">/g,''));
 // The lines the person opened (decisions and issues), so that they stay open when the page draws again.
 const openLines=new Set();
-const lineHtml=(id,head,body)=>'<details class="dec" data-id="'+e(id)+'"'+(openLines.has(id)?' open':'')+'><summary>'+head+'</summary>'+body+'</details>';
+const lineHtml=(id,head,body)=>'<details class="dec" data-id="'+e(id)+'"'+(openLines.has(id)?' open':'')+'><summary data-focus="line '+e(id)+'">'+head+'</summary>'+body+'</details>';
 const issueHtml=(b,info)=>{
   if(!/^#### Description$/m.test(b))return oldMd(b); // a review from before kit 0.1.23
   const [,id,name]=b.match(/^### ([FNQ]\d+): (.+)/),[top,...parts]=b.split(/^(?=#### )/m),f={},i=info[id]||{};
@@ -344,30 +345,38 @@ const drawR=()=>{
   el.innerHTML='<h2>PR review</h2><div class="rv"><div class="rv-side"><div class="rv-tabs" role="tablist"><button role="tab" data-rt="open" aria-selected="'+(rtab==='open')+'">Open ('+nOpen+')</button><button role="tab" data-rt="closed" aria-selected="'+(rtab==='closed')+'">Closed ('+(R.length-nOpen)+')</button></div><input type="search" id="rq" placeholder="Search tasks" aria-label="Search tasks" value="'+e(rq)+'"><div class="rv-list" id="rvl">'+listHtml()+'</div></div><div>'+main+'</div></div>';
   paintChecks();
 };
-// Planning: the decisions, one document each in the page's database (decisions/<number>). They show without a new build.
+// Planning: the decisions (decisions/<number>) and how each group works (overviews/<name>), documents in the page's database. They show without a new build.
 const DECIDED='decided',NOW='deciding now';
 const PLAN_NOTE={loading:'Loading the decisions…',slow:'The decisions are taking longer than usual to load.',none:'The decisions show only on the published page, when you are signed in.',failed:'The decisions cannot be loaded now. Reload the page to try again.',empty:'No decisions yet.'};
-let decisions=[],planNote=PLAN_NOTE.loading,pick=null,hideDecided=false;
+let decisions=[],planNote=PLAN_NOTE.loading,pick=null,hideDecided=false,overviews=[],planTab='Decisions';
+const PLAN_TABS=['Decisions','Overview'];
 const groupBy=(list,key)=>{const m=new Map();for(const d of list){const k=d[key]||'';m.set(k,[...(m.get(k)||[]),d])}return [...m]};
 const inPick=d=>d.macro===pick.macro&&(!pick.micro||d.micro===pick.micro);
 const statusCls=s=>s===NOW?'you':s===DECIDED?'done':'work';
-const pickHtml=(macro,micro,list)=>'<button class="'+(micro?'micro':'macro')+'" data-macro="'+e(macro)+'" data-micro="'+e(micro)+'" aria-current="'+(pick.macro===macro&&pick.micro===micro)+'"><span class="rt">'+e(micro||macro)+'</span><span class="opt">'+list.filter(d=>d.status===DECIDED).length+' of '+list.length+' decided</span></button>';
+const pickHtml=(macro,micro,list)=>'<button class="'+(micro?'micro':'macro')+'" data-focus="group '+e(macro+'/'+micro)+'" data-macro="'+e(macro)+'" data-micro="'+e(micro)+'" aria-current="'+(pick.macro===macro&&pick.micro===micro)+'"><span class="rt">'+e(micro||macro)+'</span><span class="opt">'+list.filter(d=>d.status===DECIDED).length+' of '+list.length+' decided</span></button>';
 const decisionHtml=d=>lineHtml(d.id,'<span class="dt">'+e(d.number)+' · '+e(d.title)+'</span><span class="st '+statusCls(d.status)+'">'+e(d.status)+'</span>'+(d.decision?'<span class="da">'+mdi(d.decision)+'</span>':''),'<div class="md dec-b">'+(d.detail?md(d.detail):'<p class="opt">No detail yet.</p>')+'</div>');
+const decisionsHtml=()=>{
+  const groups=groupBy(decisions.filter(d=>inPick(d)&&!(hideDecided&&d.status===DECIDED)),'micro');
+  const lines=groups.map(([m,l])=>(m&&!pick.micro?'<h4 class="dec-g">'+e(m)+'</h4>':'')+l.map(decisionHtml).join('')).join('');
+  return '<label class="ck"><input type="checkbox" id="hide-decided" data-focus="filter"'+(hideDecided?' checked':'')+'> Hide the decided ones</label>'+(lines||'<p class="opt">Everything in this group is decided.</p>')};
+// "What is decided" comes from the decisions themselves, so the two tabs never disagree.
+const overviewHtml=()=>{
+  const done=decisions.filter(d=>inPick(d)&&d.status===DECIDED),o=overviews.find(x=>x.macro===pick.macro);
+  return '<h3>What is decided</h3>'+(done.length?'<table class="parts"><tbody>'+done.map(d=>'<tr><th scope="row">'+e(d.number)+' · '+e(d.title)+'</th><td>'+mdi(d.decision)+'</td></tr>').join('')+'</tbody></table>':'<p class="opt">Nothing yet.</p>')+'<h3>How it works</h3>'+(o?.body?md(o.body):'<p class="opt">Not written yet.</p>')};
 const drawP=()=>{
   const el=$('planning');
   if(!decisions.length){el.innerHTML='<h2>Planning</h2><p role="status">'+planNote+'</p>';return}
   const macros=groupBy(decisions,'macro');
   if(!pick||!decisions.some(inPick))pick={macro:(decisions.find(d=>d.status===NOW)||decisions[0]).macro,micro:''};
   const side=macros.map(([macro,list])=>pickHtml(macro,'',list)+groupBy(list,'micro').filter(([m])=>m).map(([m,l])=>pickHtml(macro,m,l)).join('')).join('');
-  const shown=decisions.filter(d=>inPick(d)&&!(hideDecided&&d.status===DECIDED)),groups=groupBy(shown,'micro');
-  const main=groups.map(([m,l])=>(m&&!pick.micro?'<h4 class="dec-g">'+e(m)+'</h4>':'')+l.map(decisionHtml).join('')).join('')||'<p class="opt">Everything in this group is decided.</p>';
-  el.innerHTML='<h2>Planning</h2>'+(planNote?'<p class="opt" role="status">'+planNote+'</p>':'')+'<div class="rv"><div class="rv-list" role="group" aria-label="Groups of decisions">'+side+'</div><div><div class="rv-head"><h3>'+e(pick.micro||pick.macro)+'</h3><label class="ck"><input type="checkbox" id="hide-decided"'+(hideDecided?' checked':'')+'> Hide the decided ones</label></div>'+main+'</div></div>'};
+  const tabs='<div class="tabs" role="tablist">'+PLAN_TABS.map(t=>'<button role="tab" data-focus="tab '+t+'" data-pt="'+t+'" aria-selected="'+(t===planTab)+'">'+t+'</button>').join('')+'</div>';
+  const main=planTab==='Overview'?'<div class="md">'+overviewHtml()+'</div>':decisionsHtml();
+  el.innerHTML='<h2>Planning</h2>'+(planNote?'<p class="opt" role="status">'+planNote+'</p>':'')+'<div class="rv"><div class="rv-list" role="group" aria-label="Groups of decisions">'+side+'</div><div><div class="rv-head"><h3>'+e(pick.micro||pick.macro)+'</h3></div>'+tabs+main+'</div></div>'};
 // Redraws after new data, and gives the keyboard focus back to the same control.
 const refreshP=()=>{
-  const a=document.activeElement,id=a?.closest('.dec')?.dataset.id,g=a?.closest('#planning button')?.dataset,filter=a?.id==='hide-decided';
+  const f=document.activeElement?.closest('#planning [data-focus]')?.dataset.focus;
   drawP();
-  const next=filter?$('hide-decided'):id?[...document.querySelectorAll('.dec')].find(x=>x.dataset.id===id)?.querySelector('summary'):g?[...document.querySelectorAll('#planning button')].find(x=>x.dataset.macro===g.macro&&x.dataset.micro===g.micro):null;
-  next?.focus({preventScroll:true})};
+  if(f)[...document.querySelectorAll('#planning [data-focus]')].find(x=>x.dataset.focus===f)?.focus({preventScroll:true})};
 const loadDecisions=async()=>{
   const note=n=>{planNote=n;refreshP()},slow=setTimeout(()=>note(PLAN_NOTE.slow),10000);
   const fail=n=>{clearTimeout(slow);note(n);if(!decisions.length)leaveEmpty()};
@@ -381,8 +390,9 @@ const loadDecisions=async()=>{
       if(snap.metadata.fromCache){refreshP();return}
       clearTimeout(slow);note(decisions.length?'':PLAN_NOTE.empty);if(!decisions.length)leaveEmpty()},
       ()=>fail(PLAN_NOTE.failed));
+    db.collection('overviews').onSnapshot(snap=>{overviews=snap.docs.map(d=>d.data());refreshP()},()=>note(PLAN_NOTE.failed));
   }catch(x){fail(PLAN_NOTE.failed)}};
-$('planning').addEventListener('click',ev=>{const b=ev.target.closest('button[data-macro]');if(!b)return;pick={macro:b.dataset.macro,micro:b.dataset.micro};refreshP()});
+$('planning').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.pt)planTab=b.dataset.pt;else pick={macro:b.dataset.macro,micro:b.dataset.micro};refreshP()});
 $('planning').addEventListener('change',ev=>{if(ev.target.id!=='hide-decided')return;hideDecided=ev.target.checked;refreshP()});
 // "toggle" does not bubble, so it is caught on the way down.
 document.querySelector('main').addEventListener('toggle',ev=>{const id=ev.target.dataset?.id;if(!id)return;if(ev.target.open)openLines.add(id);else openLines.delete(id)},true);
