@@ -347,7 +347,7 @@ const drawR=()=>{
 // Planning: the decisions, one document each in the page's database (decisions/<number>). They show without a new build.
 const DECIDED='decided',NOW='deciding now';
 const PLAN_NOTE={loading:'Loading the decisions…',slow:'The decisions are taking longer than usual to load.',none:'The decisions show only on the published page, when you are signed in.',failed:'The decisions cannot be loaded now. Reload the page to try again.',empty:'No decisions yet.'};
-let decisions=[],planNote=PLAN_NOTE.loading,pick=null;
+let decisions=[],planNote=PLAN_NOTE.loading,pick=null,hideDecided=false;
 const groupBy=(list,key)=>{const m=new Map();for(const d of list){const k=d[key]||'';m.set(k,[...(m.get(k)||[]),d])}return [...m]};
 const inPick=d=>d.macro===pick.macro&&(!pick.micro||d.micro===pick.micro);
 const statusCls=s=>s===NOW?'you':s===DECIDED?'done':'work';
@@ -359,14 +359,14 @@ const drawP=()=>{
   const macros=groupBy(decisions,'macro');
   if(!pick||!decisions.some(inPick))pick={macro:(decisions.find(d=>d.status===NOW)||decisions[0]).macro,micro:''};
   const side=macros.map(([macro,list])=>pickHtml(macro,'',list)+groupBy(list,'micro').filter(([m])=>m).map(([m,l])=>pickHtml(macro,m,l)).join('')).join('');
-  const groups=groupBy(decisions.filter(inPick),'micro');
-  const main=groups.map(([m,l])=>(m&&!pick.micro?'<h4 class="dec-g">'+e(m)+'</h4>':'')+l.map(decisionHtml).join('')).join('');
-  el.innerHTML='<h2>Planning</h2>'+(planNote?'<p class="opt" role="status">'+planNote+'</p>':'')+'<div class="rv"><div class="rv-list" role="group" aria-label="Groups of decisions">'+side+'</div><div><div class="rv-head"><h3>'+e(pick.micro||pick.macro)+'</h3></div>'+main+'</div></div>'};
+  const shown=decisions.filter(d=>inPick(d)&&!(hideDecided&&d.status===DECIDED)),groups=groupBy(shown,'micro');
+  const main=groups.map(([m,l])=>(m&&!pick.micro?'<h4 class="dec-g">'+e(m)+'</h4>':'')+l.map(decisionHtml).join('')).join('')||'<p class="opt">Everything in this group is decided.</p>';
+  el.innerHTML='<h2>Planning</h2>'+(planNote?'<p class="opt" role="status">'+planNote+'</p>':'')+'<div class="rv"><div class="rv-list" role="group" aria-label="Groups of decisions">'+side+'</div><div><div class="rv-head"><h3>'+e(pick.micro||pick.macro)+'</h3><label class="ck"><input type="checkbox" id="hide-decided"'+(hideDecided?' checked':'')+'> Hide the decided ones</label></div>'+main+'</div></div>'};
 // Redraws after new data, and gives the keyboard focus back to the same control.
 const refreshP=()=>{
-  const a=document.activeElement,id=a?.closest('.dec')?.dataset.id,g=a?.closest('#planning button')?.dataset;
+  const a=document.activeElement,id=a?.closest('.dec')?.dataset.id,g=a?.closest('#planning button')?.dataset,filter=a?.id==='hide-decided';
   drawP();
-  const next=id?[...document.querySelectorAll('.dec')].find(x=>x.dataset.id===id)?.querySelector('summary'):g?[...document.querySelectorAll('#planning button')].find(x=>x.dataset.macro===g.macro&&x.dataset.micro===g.micro):null;
+  const next=filter?$('hide-decided'):id?[...document.querySelectorAll('.dec')].find(x=>x.dataset.id===id)?.querySelector('summary'):g?[...document.querySelectorAll('#planning button')].find(x=>x.dataset.macro===g.macro&&x.dataset.micro===g.micro):null;
   next?.focus({preventScroll:true})};
 const loadDecisions=async()=>{
   const note=n=>{planNote=n;refreshP()},slow=setTimeout(()=>note(PLAN_NOTE.slow),10000);
@@ -383,6 +383,7 @@ const loadDecisions=async()=>{
       ()=>fail(PLAN_NOTE.failed));
   }catch(x){fail(PLAN_NOTE.failed)}};
 $('planning').addEventListener('click',ev=>{const b=ev.target.closest('button[data-macro]');if(!b)return;pick={macro:b.dataset.macro,micro:b.dataset.micro};refreshP()});
+$('planning').addEventListener('change',ev=>{if(ev.target.id!=='hide-decided')return;hideDecided=ev.target.checked;refreshP()});
 // "toggle" does not bubble, so it is caught on the way down.
 document.querySelector('main').addEventListener('toggle',ev=>{const id=ev.target.dataset?.id;if(!id)return;if(ev.target.open)openLines.add(id);else openLines.delete(id)},true);
 drawW();
