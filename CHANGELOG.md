@@ -5,6 +5,7 @@ Newest first. `/kit-sync` copies the lines of each new version into the sync PR.
 ## 0.3.1 · 2026-12-27
 - The skill `continue` is now `continue-ticket`: type `/continue-ticket <ticket id>`. Claude Code already uses `/continue` to open an earlier conversation, and its documentation says that a skill cannot replace that name. `/kit-sync` adds the new link in `.claude/skills/` and removes the old one.
 - The Learnings tab of the workflow page is easier to read: the topics are a real table, a click on a topic goes to its explanation, and each explanation shows its parts in rows, as the issues do. Before, a review without the header row of the table showed the topics as one paragraph.
+- Each topic in the Learnings table has a checkbox to mark it as studied, and "Hide the topics I checked" filters the table. The checks are private, stay after a refresh of the page, and follow the topic's name to later rounds and PRs. A page published before needs the capabilities `db` and `user` declared once (`skills/workflow-page/SKILL.md`, step 4).
 - The workflow page prints a `CHECK` line when the topics table has no header row.
 
 ## 0.3.0 · 2026-12-27
