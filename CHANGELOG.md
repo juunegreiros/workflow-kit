@@ -2,6 +2,9 @@
 
 Newest first. `/kit-sync` copies the lines of each new version into the sync PR. A version that only helps new setups says `Sync: not needed`.
 
+## 0.3.1 · 2026-12-27
+- The skill `continue` is now `continue-ticket`: type `/continue-ticket <ticket id>`. Claude Code already uses `/continue` to open an earlier conversation, and its documentation says that a skill cannot replace that name. `/kit-sync` adds the new link in `.claude/skills/` and removes the old one.
+
 ## 0.3.0 · 2026-12-27
 - The Learnings part of a PR review explains every tool, language feature, concept and pattern the PR uses, in the order to learn them. Before, its content was not defined, so it covered mostly the review's findings. Those are now its last section, "Lessons from the review".
 - `skill_levels` decides how much each explanation says. It never removes a topic.

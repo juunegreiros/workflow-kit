@@ -1,6 +1,6 @@
 ---
-name: continue
-description: Picks up a ticket whose work stopped - reads its spec, answers, review files and log, and says what is done and what is left, in order. Use when the user says "continue <id>", "where were we on <id>" or "/continue".
+name: continue-ticket
+description: Picks up a ticket whose work stopped - reads its spec, answers, review files and log, and says what is done and what is left, in order. Use when the user says "continue <id>", "where were we on <id>" or "/continue-ticket".
 argument-hint: <ticket id>
 ---
 
