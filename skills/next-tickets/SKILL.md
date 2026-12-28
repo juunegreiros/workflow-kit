@@ -21,7 +21,7 @@ Optional: a parent ticket, to limit the list.
 3. **Ready to build** means: Status `Approved`, no PR yet, and every blocker is merged or has an open PR (a stack: the builder starts on top of the open blocker PRs, `rules/git-safety.md` rule 2). A blocker with no PR yet means waiting. In feature branch mode (the plan's `Work mode`), a ticket is ready when the ticket before it in the plan is committed on the feature branch.
 4. For each waiting ticket, list the blockers that have no PR yet.
 5. A ticket with no spec, or a spec not `Approved`: not ready. Say so.
-6. **Show the list** to {{OWNER_NAME}}: ready, waiting (and on what), missing a spec.
+6. **Show the list** to the user: ready, waiting (and on what), missing a spec.
 7. **Send each ready ticket** to its own builder thread: the spec path, "read `.agents/modes/builder.md`, then run `/build <id>`", and the stack base branch if any. In feature branch mode, send the tickets of one plan to one builder, one at a time, in the plan's order.
 8. Set each sent spec's Status to `Building`.
 

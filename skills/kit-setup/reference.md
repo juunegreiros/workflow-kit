@@ -11,8 +11,6 @@
 
 | Key | Value | Meaning |
 |---|---|---|
-| `owner_name` | {{Name}} | Commit author name; who agents ask and write for |
-| `owner_email` | {{email}} | Commit author email |
 | `github_repo` | {{owner/name}} | The only repository agents push to. The remote with this URL is `<remote>` in the kit |
 | `id_prefix` | {{ABC, TASK or task}} | Ticket ids: the Linear team key, or `TASK` (or `task`) when there is no Linear team |
 | `linear_project` | {{name or "None"}} | Where this repo's tickets go |

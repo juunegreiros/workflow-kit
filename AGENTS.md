@@ -1,12 +1,14 @@
-# Guidelines for {{OWNER_NAME}}'s projects
+# Guidelines for people and agents
 
-Version 0.3.2 · Last updated 2026-12-27
+Version 0.4.0 · Last updated 2026-12-27
 
 For people: how code is written, reviewed and explained in every project that uses this kit.
 For agents: read every file below before you work. The repo's own `AGENTS.md` adds to these rules. When the two disagree, follow the repo and say so.
 
+**The user,** in every file here, is the person who runs the session. The team shares these files, so they never name a person.
+
 ## Your work mode
-Your spec names your agent type (`**Agent:**`). Read `modes/<agent>.md` first: planner, builder, reviewer, designer or debugger. The session that {{OWNER_NAME}} talks to about the whole project, and that starts the others, is the coordinator: `modes/coordinator.md`.
+Your spec names your agent type (`**Agent:**`). Read `modes/<agent>.md` first: planner, builder, reviewer, designer or debugger. The session that the user talks to about the whole project, and that starts the others, is the coordinator: `modes/coordinator.md`.
 
 ## The principles
 @rules/principles.md

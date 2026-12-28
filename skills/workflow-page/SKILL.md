@@ -19,7 +19,7 @@ The repo name. Its workflow folder is the profile's `workflow_folder` (default `
 2. **Get the data**, in this session's clone or with `gh api` (`rules/where-commands-run.md`):
    - The PRs: `gh api "repos/<owner>/<name>/pulls?state=all&per_page=100"`, reduced to `number, title, state, merged (merged_at not null), head, base, url`, saved as `prs.json`.
    - Linear (when the profile has a Linear project): the project's tickets as `linear.json`, a list of `{id, title, status, url, parent, blocked_by}`.
-   - The workflow folder. A session on {{OWNER_NAME}}'s computer reads it where it is and builds there. A cloud session linked to that computer: list it with `device_list_dir` (recursive), stage every `.md` file and image in `specs/` and `reviews/` with `device_stage_files` (50 per call), plus `build.py` and `template.html`. Copy the staged folder to a new folder under `/home/user/` and build there; publish from `/mnt/project-files/` or `/home/user/`, never `/tmp`.
+   - The workflow folder. A session on the user's computer reads it where it is and builds there. A cloud session linked to that computer: list it with `device_list_dir` (recursive), stage every `.md` file and image in `specs/` and `reviews/` with `device_stage_files` (50 per call), plus `build.py` and `template.html`. Copy the staged folder to a new folder under `/home/user/` and build there; publish from `/mnt/project-files/` or `/home/user/`, never `/tmp`.
 3. **Build:** `python3 -I build.py <workflow folder> prs.json <repo> index.html [linear.json]`. It prints the number of tickets and reviews, and a `CHECK` line for each thing in an open review that breaks the format (`skills/review-pr/reference.md`: "The issues table", "Issue details", "The Context tab", "The Learnings tab"). Fix them, then build again. Check the script part parses (`node --check` on it) when you changed the template.
 4. **Publish** `index.html` as the artifact (a private web page in Claude that holds the built page): a new one with the config's `title` when `slug` is empty (then save the slug), else a new version of `slug`. A session that cannot publish artifacts skips this step and gives the path of `page/index.html`, which opens in a browser. The page keeps data in its own database (the decisions of Planning and the checks of the Learnings topics), so it must declare the capabilities `{"db": {}, "user": {}}`: declare them on a new artifact, and on an old one that does not have them yet. A new version keeps them.
 5. **Save** `index.html` and the config back into `workflow-<repo>/page/`. A publish refused because another thread published first: rebuild from the latest files and publish on the live version.
@@ -30,10 +30,10 @@ They live in the page's database, not in the workflow folder: they change many t
 - `macro`: the big group, for example `Data model`. `micro` (optional): the smaller group inside it, for example `Accounts`. The same names, letter by letter, in every document.
 - `order`: a number. The decisions follow it, and a group stands where its first decision is.
 - `status`: `deciding now`, `to decide`, `partly decided` or `decided`.
-- `decision`: what {{OWNER_NAME}} decided, in one line. Empty while it is open.
-- `detail`: Markdown with what {{OWNER_NAME}} needs to decide: the question, an example, the options with their trade-offs, the recommendation. Headings start at `####`.
+- `decision`: what the user decided, in one line. Empty while it is open.
+- `detail`: Markdown with what the user needs to decide: the question, an example, the options with their trade-offs, the recommendation. Headings start at `####`.
 
-{{OWNER_NAME}} reads there and answers in the conversation. The approved plan is still the plan file in `specs/`.
+The user reads there and answers in the conversation. The approved plan is still the plan file in `specs/`.
 
 ## What the page shows
 - **Planning:** the first tab. On the left, the big groups and the smaller groups inside them, each with how many decisions are decided. On the right, one line per decision of the picked group, with its status and what was decided. A click opens its details under the line. "Deciding now" starts open. A page with no decisions opens on Work management.

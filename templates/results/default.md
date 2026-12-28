@@ -18,9 +18,9 @@
 {{What was not run or not confirmed, and why. "None" only if everything was checked.}}
 
 ## How to test it
-{{Steps for {{OWNER_NAME}}, with screen sizes. "None" if there is nothing to test.}}
+{{Steps for the user, with screen sizes. "None" if there is nothing to test.}}
 
-## Questions for {{OWNER_NAME}}
+## Questions for the user
 {{One per line, or "None".}}
 
 ## Status

@@ -2,9 +2,9 @@
 
 **Principle:** never lose work and never touch what isn't yours.
 
-**`<remote>`** in the kit is the name of the remote, in this clone, whose URL is the profile's `github_repo`. Find it with `git remote -v`. It is often `origin`, but not always, so never assume it. Never rename a remote, and never push to a remote that is not `github_repo`. A profile with no `github_repo`: use the remote that {{OWNER_NAME}}'s PRs go to.
+**`<remote>`** in the kit is the name of the remote, in this clone, whose URL is the profile's `github_repo`. Find it with `git remote -v`. It is often `origin`, but not always, so never assume it. Never rename a remote, and never push to a remote that is not `github_repo`. A profile with no `github_repo`: use the remote that the user's PRs go to.
 
-1. **Always work in a worktree,** never in the main checkout (one exception: `/kit-setup`, when {{OWNER_NAME}} asks for it). One ticket, one worktree, one branch, one pull request.
+1. **Always work in a worktree,** never in the main checkout (one exception: `/kit-setup`, when the user asks for it). One ticket, one worktree, one branch, one pull request.
    - Create it: `git -C <repo> worktree add ../<repo>-<ticket> --no-track -b <ticket>/<slug> <remote>/<base_branch>`, after `git -C <repo> fetch <remote>`. First push: `git push -u <remote> <ticket>/<slug>`.
    - An existing branch: `git -C <repo> worktree add ../<repo>-<ticket> <branch>`.
    - **Feature branch mode,** only when the plan says `Work mode: Feature branch`: one worktree, one branch and one pull request for the whole feature. The branch is named after the parent ticket: `<parent id>/<slug>`. Each ticket is one commit on it, and the tickets are built one after the other. The pull request is opened as a draft with the first commit, and marked ready for review after the last one.
@@ -15,7 +15,7 @@
    - **Two PRs on the same open PR** (for example the test setup and the style library, both on the agent setup PR): each targets that PR's branch. They are parallel PRs: the one that merges second resolves the conflicts (rule 12).
    - **A blocker with no PR yet:** it is not built yet, so the ticket waits for it.
    - **When a blocker merges,** retarget the next PR to the base branch before anyone merges it, and merge the base branch in (rule 12). A PR merged while it still targets the blocker's branch goes into that branch, and the base branch never gets its code.
-   - **Merge one PR of a stack at a time.** Before telling {{OWNER_NAME}} that a stacked PR is ready to merge, check that it targets the base branch: `gh pr view <number> --repo <owner>/<repo> --json baseRefName`.
+   - **Merge one PR of a stack at a time.** Before telling the user that a stacked PR is ready to merge, check that it targets the base branch: `gh pr view <number> --repo <owner>/<repo> --json baseRefName`.
    - With the repository setting "Automatically delete head branches" on (`/kit-setup`), GitHub deletes the merged branch and retargets the PRs that were based on it. Check it, don't assume it.
 3. **Before any branch change,** check where you are: `git rev-parse --show-toplevel`. If it is the main checkout, stop.
 4. **Stage files by name.** Never `git add -A` or `git add .`.

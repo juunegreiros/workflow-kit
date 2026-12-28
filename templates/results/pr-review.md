@@ -10,7 +10,7 @@
 ## Issues
 | ID | Issue | From | Decision | State |
 |---|---|---|---|---|
-| F1 | {{short name, the same words as the F1 heading below}} | {{pr-reviewer / notes / other comments}} | {{waiting decision / fix in this pr / closed}} | {{reviewing / waiting review from {{OWNER_NAME}} / wait decision from {{OWNER_NAME}} / drafting comments / fixing comments / re-reviewing / ready to merge / closed}} |
+| F1 | {{short name, the same words as the F1 heading below}} | {{pr-reviewer / notes / other comments}} | {{waiting decision / fix in this pr / closed}} | {{reviewing / waiting review from the user / wait decision from the user / drafting comments / fixing comments / re-reviewing / ready to merge / closed}} |
 
 ### F1: {{the same short name as in the table}}
 **File:** `{{path/to/file.tsx:42}}` · **Effort:** {{1 | 2 | 3 | 5 | 8 | 13}} · **Blocker:** {{Yes | No}}
@@ -83,7 +83,7 @@ After:
 {{Only for tickets with screens, taken on the reviewed commit and saved in `review-v<n>/`. Link each one as an image, `![what it shows](review-v<n>/file.png)`, with one line on what to look at. The page also shows any image in that folder the text doesn't link. Otherwise "None".}}
 
 ## History
-{{Since the last round. {{OWNER_NAME}}'s notes, quoted with the date.}}
+{{Since the last round. The user's notes, quoted with the date.}}
 
 ## Other
-{{Acceptance criteria, the checklist, other PRs, answers to {{OWNER_NAME}}'s side questions, what was not tested. Or "None".}}
+{{Acceptance criteria, the checklist, other PRs, answers to the user's side questions, what was not tested. Or "None".}}

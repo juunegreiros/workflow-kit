@@ -13,7 +13,7 @@ Read `.agents/modes/debugger.md` first.
 Optional: the date. Default today.
 
 ## Steps
-1. **Create the parent ticket** `Bug bash <YYYY-MM-DD>` in the repo's Linear project (or the next `TASK-<n>`). Say it is ready, and ask {{OWNER_NAME}} to send findings.
+1. **Create the parent ticket** `Bug bash <YYYY-MM-DD>` in the repo's Linear project (or the next `TASK-<n>`). Say it is ready, and ask the user to send findings.
 2. **For each finding:**
    1. Create a ticket inside the parent, titled with what the person sees.
    2. Write a bug spec from `.agents/templates/specs/bug.md` in `specs/`: what happens, what should happen, the steps, where, how often.
@@ -28,7 +28,7 @@ Optional: the date. Default today.
 Refresh the workflow page: follow `skills/workflow-page/SKILL.md` for this repo (`rules/workflow-files.md`, rule 9). Say in the hand back that the page is updated, with its link.
 
 ## Hand back
-To {{OWNER_NAME}}, per finding: the ticket, the cause in one sentence, the PR.
+To the user, per finding: the ticket, the cause in one sentence, the PR.
 
 ## Never
 - Never fix two findings in one PR.

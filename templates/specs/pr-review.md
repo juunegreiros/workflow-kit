@@ -17,4 +17,4 @@
 
 ## Hand back
 - **Answer:** the PR review answer (`results/pr-review.md`), in `workflow-{{REPO}}/reviews/{{TICKET}}/review-v{{n}}.md`
-- **Tell:** {{OWNER_NAME}}, with the verdict, the number of issues and what {{OWNER_NAME}} must decide
+- **Tell:** the user, with the verdict, the number of issues and what the user must decide

@@ -8,7 +8,7 @@ Write for a teammate who has not seen the ticket. Short sentences, and no word t
 - Start with what a person can do or see now. No file names and no code names here.
 - Say what it does not do, when a reader could expect it.
 - Nothing changes for a person: say that first, then say who it helps ("Nothing changes on the screen. The next developer ...").
-- **Screenshots,** when the change has a screen: before and after, desktop and phone. An agent can't upload images to a PR. Write one line per image, with what it shows and its file name in `reviews/<id>/screenshots/`, and tell {{OWNER_NAME}} in the hand back which images to add. Never link a path that a teammate can't open.
+- **Screenshots,** when the change has a screen: before and after, desktop and phone. An agent can't upload images to a PR. Write one line per image, with what it shows and its file name in `reviews/<id>/screenshots/`, and tell the user in the hand back which images to add. Never link a path that a teammate can't open.
 
 Good: "You can now add an item to the list. It shows at once, and it is still there after a reload."
 Bad: "Adds the `addItem` Server Action and wires `revalidatePath`."

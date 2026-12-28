@@ -15,7 +15,7 @@ The ticket id. In feature branch mode, the parent id: steps 2 and 6 then cover e
 2. **Set the spec's Status** to `Merged` and move the spec, and every older version, to `specs/closed/`.
 3. **Close the review:** add `Review status: done` with the date to `reviews/<id>/log.md`; every issue in `issues.md` gets State `closed`.
 4. **Remove the worktree** of the ticket, after checking its commits are in the base branch (`rules/git-safety.md`, rule 10).
-5. **Stacks:** before the next merge, the PR stacked on this one must target the base branch. Check it (`rules/git-safety.md`, rule 2). It still targets the merged branch: retarget it with `gh pr edit <number> --base <base_branch>`, and tell its builder to merge the base branch in. Tell {{OWNER_NAME}} not to merge it before that.
+5. **Stacks:** before the next merge, the PR stacked on this one must target the base branch. Check it (`rules/git-safety.md`, rule 2). It still targets the merged branch: retarget it with `gh pr edit <number> --base <base_branch>`, and tell its builder to merge the base branch in. Tell the user not to merge it before that.
 6. **Linear:** move the ticket to the profile's finished status (for example Needs QA). Never to Done without a yes.
 7. **Find what is unblocked now**, as `/next-tickets` does, and list it.
 
@@ -23,4 +23,4 @@ The ticket id. In feature branch mode, the parent id: steps 2 and 6 then cover e
 Refresh the workflow page: follow `skills/workflow-page/SKILL.md` for this repo (`rules/workflow-files.md`, rule 9). Say in the hand back that the page is updated, with its link.
 
 ## Hand back
-To {{OWNER_NAME}}: what was closed, and the tickets now ready. Ask: "Send these to builders?"
+To the user: what was closed, and the tickets now ready. Ask: "Send these to builders?"
