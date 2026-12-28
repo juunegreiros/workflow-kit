@@ -226,6 +226,7 @@ STATE = re.compile(r"reviewing|waiting review from \S.*|wait decision from \S.*|
 PARTS = ["Description", "What is happening in the code", "The fix", "Draft comment"]
 CONTEXT = ["Context you need before reading", "What this PR does", "How the new flow works"]
 LEARNINGS = ["Topics in this PR", "Topics explained", "Lessons from the review"]
+TOPICS_HEADER = "| # | Topic | Kind | Where | Learn first |\n|---|---|---|---|---|\n"
 
 
 def section(md, title):
@@ -262,9 +263,10 @@ def check_learnings(md):
     """Lists what breaks the Learnings format (review-pr/reference.md, "The Learnings tab")."""
     if re.findall(r"^### (.+?)\s*$", md, re.M) != LEARNINGS:
         return ["Learnings must have: " + ", ".join(LEARNINGS)]
+    out = [] if TOPICS_HEADER in md else ["Learnings: the topics table must start with: " + TOPICS_HEADER]
     listed = re.findall(r"^\| (\d+) \| (.+?) \|", md, re.M)
     explained = re.findall(r"^#### (\d+)\. (.+?)\s*$", md, re.M)
-    out = ["Learnings: topic %s has no explanation: %s" % t for t in listed if t not in explained]
+    out += ["Learnings: topic %s has no explanation: %s" % t for t in listed if t not in explained]
     out += ["Learnings: topic %s is not in the table: %s" % t for t in explained if t not in listed]
     return out or ([] if listed else ["Learnings: no topics"])
 

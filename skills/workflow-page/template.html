@@ -109,6 +109,11 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .parts{table-layout:fixed;border-top:1px solid var(--rule)}
 .md .tw+h2{margin-top:40px}
 .md .parts>tbody>tr>th{width:170px;color:var(--ink);font-weight:600;font-size:15px;white-space:normal}
+.topic{margin:0 0 36px;scroll-margin-top:16px}
+.topic:focus{outline:none}
+.topic h4{font-size:20px;line-height:1.3;margin:0 0 10px}
+.topic td{overflow-wrap:anywhere}
+.lnk{padding:0;border:0;background:none;color:var(--teal);font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
 .parts>tbody>tr>td>:first-child{margin-top:0}
 .parts>tbody>tr>td>:last-child{margin-bottom:0}
 .parts blockquote{margin:0;padding:2px 14px;background:var(--panel);border-radius:6px}
@@ -225,6 +230,21 @@ const issueHtml=(b,info)=>{
   for(const c of top.split('\n').slice(1).join(' ').split(/\s+·\s+(?=\*\*)/)){const m=c.trim().match(/^\*\*([^*:]+):\*\*\s*(.*)$/);if(m)f[m[1].toLowerCase()]=m[2]}
   const facts=[['Status',i.state],['Decision',i.decision],['Blocker',f.blocker],['Effort',f.effort],['File',f.file]];
   return '<section class="iss"><div class="iss-h"><h3>'+e(id)+': '+mdi(name)+'</h3>'+(i.state?'<span class="st '+stIssue(i.state)+'">'+e(i.state)+'</span>':'')+'</div><dl class="facts">'+facts.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+(mdi(x[1])||'Not set')+'</dd></div>').join('')+'</dl><table class="parts"><tbody>'+parts.map(p=>{const m=p.match(/^#### (.+)\n([\s\S]*)$/);return m?'<tr><th scope="row">'+e(m[1])+'</th><td>'+md(m[2])+'</td></tr>':''}).join('')+'</tbody></table></section>'};
+// The parts of a topic: one row per "- **Label:**" line, with everything below it until the next one.
+const topicHtml=b=>{
+  const [,n,name]=b.match(/^#### (\d+)\. (.+)/),[intro,...parts]=b.replace(/^.+\n?/,'').split(/^- (?=\*\*[^*\n]+:\*\*)/m);
+  const rows=parts.map(p=>{const m=p.match(/^\*\*([^*\n]+):\*\*\s*([\s\S]*)$/);return '<tr><th scope="row">'+e(m[1])+'</th><td>'+md(m[2].replace(/^ {2}/gm,''))+'</td></tr>'}).join('');
+  return '<section class="topic" id="topic-'+n+'" tabindex="-1"><h4>'+n+'. '+mdi(name)+'</h4>'+md(intro)+(rows?'<table class="parts"><tbody>'+rows+'</tbody></table>':'')+'</section>'};
+// The topics table is built here, so it also shows when the review forgot its header row.
+const topicsTable=s=>{
+  const rows=s.split('\n').filter(l=>/^\| *\d+ *\|/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim()));
+  return '<div class="tw"><table><thead><tr>'+['#','Topic','Kind','Where','Learn first'].map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([n,name,...rest])=>'<tr><td>'+e(n)+'</td><td><button class="lnk" data-topic="'+e(n)+'">'+mdi(name)+'</button></td>'+rest.map(c=>'<td>'+mdi(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'};
+const learnHtml=s=>{
+  if(!/^### Topics explained$/m.test(s))return oldMd(s); // a review from before kit 0.3.0
+  return s.split(/^(?=### )/m).map(p=>{
+    if(/^### Topics in this PR/.test(p))return '<h3>Topics in this PR</h3>'+md(p.replace(/^### .+\n/,'').replace(/^\|.*(?:\n|$)/gm,''))+topicsTable(p);
+    if(/^### Topics explained/.test(p)){const [top,...topics]=p.split(/^(?=#### \d+\. )/m);return md(top)+topics.map(topicHtml).join('')}
+    return md(p)}).join('')};
 const split=r=>{
   const out={};TABS.forEach(t=>out[t]='');
   const parts=r.latest.split(/^(?=## )/m);
@@ -263,14 +283,14 @@ const drawR=()=>{
   const top='<div class="rv-head"><h3>'+e(r.id)+' · '+e(r.title)+'</h3><span class="st '+stCls(r.state)+'">'+e(r.state)+'</span></div><p class="opt">'+prl+(r.round?' · round '+r.round:'')+'</p>';
   if(!r.latest){main=top+'<p>No review round yet. The PR review spec:</p><div class="md">'+md(r.spec)+'</div>'}
   else{const {head,out,html}=split(r);out.Issues=html;const T2=TABS.filter(t=>t!=='Screenshots'||out[t].trim());if(!T2.includes(tab))tab='Issues';
-    main=top+'<div class="md">'+md(head.replace(/^# .+\n/,''))+'</div><div class="tabs" role="tablist">'+T2.map(t=>'<button role="tab" data-t="'+t+'" aria-selected="'+(t===tab)+'">'+t+'</button>').join('')+'</div><div class="md">'+(tab==='Issues'?html:oldMd(out[tab]))+(out[tab].trim()?'':'<p class="opt">Nothing in this tab for this round.</p>')+'</div>'}
+    main=top+'<div class="md">'+md(head.replace(/^# .+\n/,''))+'</div><div class="tabs" role="tablist">'+T2.map(t=>'<button role="tab" data-t="'+t+'" aria-selected="'+(t===tab)+'">'+t+'</button>').join('')+'</div><div class="md">'+(tab==='Issues'?html:tab==='Learnings'?learnHtml(out[tab]):oldMd(out[tab]))+(out[tab].trim()?'':'<p class="opt">Nothing in this tab for this round.</p>')+'</div>'}
   el.innerHTML='<h2>PR review</h2><div class="rv"><div class="rv-side"><div class="rv-tabs" role="tablist"><button role="tab" data-rt="open" aria-selected="'+(rtab==='open')+'">Open ('+nOpen+')</button><button role="tab" data-rt="closed" aria-selected="'+(rtab==='closed')+'">Closed ('+(R.length-nOpen)+')</button></div><input type="search" id="rq" placeholder="Search tasks" aria-label="Search tasks" value="'+e(rq)+'"><div class="rv-list" id="rvl">'+listHtml()+'</div></div><div>'+main+'</div></div>';
 };
 drawW();
 $('work').addEventListener('click',ev=>{const t=ev.target.closest('button[data-wt]');if(t){wtab=t.dataset.wt;drawW();return}const b=ev.target.closest('button[data-k]');if(!b)return;sel=b.dataset.k;drawW()});
 $('work').addEventListener('input',ev=>{if(ev.target.id!=='wq')return;wq=ev.target.value;$('wml').innerHTML=listW()});
 $('tree').addEventListener('click',ev=>{const b=ev.target.closest('button[data-go]');if(!b)return;sel=b.dataset.go;const t=T.find(x=>x.id===sel);wtab=t&&isClosed(t)?'closed':'open';location.hash='#work';show()});
-$('reviews').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.r){curId=b.dataset.r;tab='Issues'}if(b.dataset.t)tab=b.dataset.t;if(b.dataset.rt){rtab=b.dataset.rt;const f=visible()[0];if(f)curId=f.id}drawR()});
+$('reviews').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.topic){const s=$('topic-'+b.dataset.topic);if(s){s.scrollIntoView();s.focus({preventScroll:true})}return}if(b.dataset.r){curId=b.dataset.r;tab='Issues'}if(b.dataset.t)tab=b.dataset.t;if(b.dataset.rt){rtab=b.dataset.rt;const f=visible()[0];if(f)curId=f.id}drawR()});
 $('reviews').addEventListener('input',ev=>{if(ev.target.id!=='rq')return;rq=ev.target.value;$('rvl').innerHTML=listHtml()});
 const VIEWS=['work','reviews','tree'];
 const show=()=>{const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'work';VIEWS.forEach(x=>{$(x).hidden=x!==v;$('nav-'+x).setAttribute('aria-current',x===v?'page':'false')});if(v==='work')drawW();if(v==='reviews')drawR();if(v==='tree')drawT()};
