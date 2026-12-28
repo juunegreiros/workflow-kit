@@ -2,6 +2,10 @@
 
 Newest first. `/kit-sync` copies the lines of each new version into the sync PR. A version that only helps new setups says `Sync: not needed`.
 
+## 0.3.2 · 2026-12-27
+- The workflow page has a new first tab, Planning: the decisions of a plan in groups, one line per decision, and a click opens its details. The decisions are saved in the page's database, so a change shows without a new build (`skills/workflow-page/SKILL.md`, "The decisions of Planning").
+- In a PR review, each issue is now one line that opens and closes, so the page is short to scan.
+
 ## 0.3.1 · 2026-12-27
 - The skill `continue` is now `continue-ticket`: type `/continue-ticket <ticket id>`. Claude Code already uses `/continue` to open an earlier conversation, and its documentation says that a skill cannot replace that name. `/kit-sync` adds the new link in `.claude/skills/` and removes the old one.
 - The Learnings tab of the workflow page is easier to read: the topics are a real table, a click on a topic goes to its explanation, and each explanation shows its parts in rows, as the issues do. Before, a review without the header row of the table showed the topics as one paragraph.

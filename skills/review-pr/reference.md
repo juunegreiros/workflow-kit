@@ -35,7 +35,7 @@ Five columns: `ID` · `Issue` · `From` · `Decision` · `State`. The same table
 ## Issue details
 Every issue in the table has its details in the latest round, also a fixed one: copy them forward and say the result. The page shows only the latest round.
 
-1. **Title:** `### F1: <name>`. The page adds the State at the end of the title line.
+1. **Title:** `### F1: <name>`. The page shows it as a line that opens and closes, with the State at the end.
 2. **Headline,** one line: ``**File:** `path:line` · **Effort:** 2 · **Blocker:** No``. The page adds Status and Decision from `issues.md`, always in the same place, so never type them here.
    - **File:** the path and the line, so it can be searched in the codebase. More than one file: the one to open first.
    - **Effort:** Fibonacci points, 1, 2, 3, 5, 8 or 13. 1 is a one-line change; 13 means split it.
