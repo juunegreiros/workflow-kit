@@ -93,7 +93,7 @@ It also creates the workflow folder and the workflow page.
 Other skills:
 
 - `/bug-bash`: you test the app and send what you find. Each finding becomes a ticket and a PR.
-- `/continue <ticket id>`: says where a stopped ticket stands and what is left.
+- `/continue-ticket <ticket id>`: says where a stopped ticket stands and what is left.
 - `/workflow-page <repo>`: rebuilds the workflow page.
 - `/kit-sync <repo path>`: updates a repository's `.agents/` copy after the kit changes.
 

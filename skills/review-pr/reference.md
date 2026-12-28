@@ -71,7 +71,7 @@ A reader who finishes it can explain the whole PR to someone else. It covers eve
    - **pattern:** a way of organizing code, for example the repository layer.
 2. **Check that nothing is missing:** every changed file is in the "Where" of at least one topic. For a generated file (a lock file), the topic is what generates it.
 3. **Order them to learn:** a topic comes after the ones it needs, and "Learn first" names those.
-4. **Explain each one** under `#### <n>. <name>`, with the name and the number of the table.
+4. **Explain each one** under `#### <n>. <name>`, with the name and the number of the table. Each part starts with `- **<label>:**`, as in the template: the page shows the parts as a table. Indent a code block of a part by 2 spaces.
 5. **Explained in an earlier PR of this repo:** keep its row and its heading. Write only `**Explained in:** <ticket id>` and the "In this PR" part.
 6. **The profile's `skill_levels`** decides how much each explanation says. It never removes a topic.
 7. **A re-review** copies the whole tab forward, and adds the topics of the new commits.
