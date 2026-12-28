@@ -13,7 +13,7 @@ You decide three times per ticket: you approve the plan, you decide on each revi
 - **Work mode:** the role an agent has in a session. The kit has 6: planner, builder, reviewer, designer, debugger and coordinator.
 - **Coordinator:** the session you talk to about the whole project. It tells you what is ready and starts the other roles. With one session only, that session does each role in turn.
 - **Skill:** a file of steps an agent follows when you type its command, for example `/build`.
-- **Profile:** a table in your repository's `AGENTS.md` with your values: your name, the check command, the base branch, and so on. `/kit-setup` writes it.
+- **Profile:** a table in your repository's `AGENTS.md` with the repository's values: the check command, the base branch, and so on. `/kit-setup` writes it.
 - **Workflow folder:** a folder outside your repository that holds the specs and reviews of that repository. The default is `~/code/workflow/workflow-<repo>/`.
 - **Workflow page:** one web page per repository, built from the workflow folder. It shows the tickets, what blocks what, and each review.
 
@@ -63,12 +63,12 @@ ln -s ~/code/workflow-kit/skills/kit-sync ~/.claude/skills/kit-sync
 
 1. Open Claude Code in your repository's folder.
 2. Type `/kit-setup` and the path of the repository, for example `/kit-setup ~/code/my-app`.
-3. Answer its questions in one message: your name and email for commits, the ticket prefix, the Linear project or `None`, the language, and your skill level.
+3. Answer its questions in one message: the ticket prefix, the Linear project or `None`, the language, and your skill level.
 4. Review the pull request it opens, and merge it.
 
 After the setup, your repository has:
 
-- `.agents/`: a copy of the kit (rules, modes, skills, templates), with your name filled in.
+- `.agents/`: a copy of the kit (rules, modes, skills, templates). It names no person, so the whole team can use it.
 - `.claude/skills/`: links, so every skill is a command in that repository.
 - `AGENTS.md`: your profile, and what is special about the repository.
 - `CLAUDE.md`: one line that makes Claude Code read `AGENTS.md`.

@@ -2,6 +2,15 @@
 
 Newest first. `/kit-sync` copies the lines of each new version into the sync PR. A version that only helps new setups says `Sync: not needed`.
 
+## 0.4.0 · 2026-12-27
+- The shared files no longer name a person: they say "the user", the person who runs the session. The profile has no `owner_name` and `owner_email`, and commits use the name and email of each person's own git config. `/kit-sync` replaces the names in the copy and removes the two profile lines.
+- `/plan` is easier to read. The case where the tickets already exist has its own section. The check that the agent files are on the base branch is gone from the plan, because `/next-tickets` and `/build` already do it, right before the code starts.
+- Specs and plans no longer have "Approved by": the Status `Approved` is enough.
+
+## 0.3.2 · 2026-12-27
+- The workflow page has a new first tab, Planning: the decisions of a plan in groups, one line per decision, and a click opens its details. A checkbox hides the decided ones. Each group also has an Overview tab: what is decided, and how it works. All of it is saved in the page's database, so a change shows without a new build (`skills/workflow-page/SKILL.md`, "The decisions of Planning").
+- In a PR review, each issue is now one line that opens and closes, so the page is short to scan.
+
 ## 0.3.1 · 2026-12-27
 - The skill `continue` is now `continue-ticket`: type `/continue-ticket <ticket id>`. Claude Code already uses `/continue` to open an earlier conversation, and its documentation says that a skill cannot replace that name. `/kit-sync` adds the new link in `.claude/skills/` and removes the old one.
 - The Learnings tab of the workflow page is easier to read: the topics are a real table, a click on a topic goes to its explanation, and each explanation shows its parts in rows, as the issues do. Before, a review without the header row of the table showed the topics as one paragraph.

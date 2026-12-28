@@ -3,7 +3,7 @@
 **Agent:** Debugger
 **Repo:** {{REPO}} · **Ticket:** {{LINK or "None"}} · **PR:** {{LINK or "None"}}
 **Status:** {{Draft | Approved | Building | In review | Merged | Closed}}
-**Version:** {{v1}} · **Date:** {{DATE}} · **Approved by:** {{empty until approved}}
+**Version:** {{v1}} · **Date:** {{DATE}}
 **Blocked by:** {{tickets, or "None"}}
 **Parent ticket:** {{Bug bash YYYY-MM-DD link}}
 
@@ -49,7 +49,7 @@
 
 ## Hand back
 - **Answer:** {{template, and where it goes}}
-- **Tell:** {{{{OWNER_NAME}} | coordinator | reviewer | builder}}
+- **Tell:** {{the user | coordinator | reviewer | builder}}
 
-## Ask {{OWNER_NAME}} before
+## Ask the user before
 - {{anything beyond ask-first.md}}

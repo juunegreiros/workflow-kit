@@ -18,25 +18,47 @@ The idea in plain words, or the id of a plan spec (`.agents/templates/specs/plan
 - Existing Linear tickets of the project, to avoid duplicates.
 
 ## Steps
-1. **Understand.** Restate the idea in two sentences. Ask what is unclear, one question at a time.
-   - **{{OWNER_NAME}} already named the tickets and their ids** (for example `task-2`: style library, `task-3`: tests): no parent and no plan answer. Skip steps 2 to 6 and 8. Write one spec per ticket as step 7 says, but with Status `Draft`, "Approved by" empty, and a "Decisions" table (the choice, the options, your recommendation). Do step 9. Stop for {{OWNER_NAME}}: show the specs. After the approval, set each one to `Approved`, with the name and date. With Linear, only use ids of tickets that exist.
-2. **Model.** Write the assumptions, the data model, the API contract (when there is an API), the business rules and the architecture (`rules/code-design.md`, R11 to R14), the things the feature works with, their fields and how they relate, what exists already in the code (file and line), and where the code will live: one file per concern, grouped in a folder per feature (`rules/code-design.md`, R8). Use `.agents/templates/results/plan.md`, Status `Modeling`. Save it as `<parent id> - <feature> - plan.md` in the workflow folder's `specs/`. The parent id is the next `TASK-<n>` (`rules/workflow-files.md`, rule 4). With Linear, rename it once to the Linear parent id in step 6. Edit it in place until it is approved.
-3. **Stop for {{OWNER_NAME}}:** show the model. Change it until {{OWNER_NAME}} agrees.
-4. **Divide.** One parent ticket (by meaning), then the tickets (workable slices). Each ticket says what a person can do after it, what blocks it, and its size. Keep them small: one PR each. Write the work mode in the plan: `One PR per ticket` (the default), or `Feature branch` when {{OWNER_NAME}} asks for it (`rules/git-safety.md`, rule 1): one branch and one PR for the whole feature, one commit per ticket. Add the parallel work, the acceptance criteria, the test scenarios, and every unresolved decision, with options and a recommendation. Status `Action list waiting for approval`.
-5. **Stop for {{OWNER_NAME}}:** show the action list. Change it until {{OWNER_NAME}} approves. Write "Approved by" and the date.
+The user approves twice: the model (step 3) and the list of tickets (step 5).
+
+1. **Understand.** Say the idea back in two sentences. Ask what is unclear, one question at a time.
+   The user gave a list of tickets instead of an idea: follow "When the tickets already exist" below.
+2. **Model.** Copy `.agents/templates/results/plan.md` to the workflow folder's `specs/`, named `<parent id> - <feature> - plan.md`, with Status `Modeling`. The parent id is the next `<id_prefix>-<n>` (`rules/workflow-files.md`, rule 4). Fill these sections:
+   - **Assumptions:** what you take as true without asking.
+   - **Data model:** the things the feature works with, their fields, and how they relate.
+   - **API contract,** when there is an API.
+   - **Business rules.**
+   - **Architecture:** the layers (`rules/code-design.md`, R11 to R14).
+   - **What exists already** in the code, with file and line.
+   - **Where the code lives:** one file per concern, in a folder per feature (`rules/code-design.md`, R8).
+3. **Stop: the user approves the model.** Show it, and change it in the same file until the user agrees.
+4. **Divide the work into tickets.** Fill the rest of the plan:
+   - **Parent ticket:** the whole feature.
+   - **Tickets:** small slices, one PR each. For each one: what a person can do after it, what blocks it, and its size.
+   - **Work mode:** `One PR per ticket` (the default), or `Feature branch` when the user asks for it: one branch and one PR for the whole feature, one commit per ticket (`rules/git-safety.md`, rule 1).
+   - **Parallel work, acceptance criteria and test scenarios.**
+   - **Unresolved decisions:** each one with its options and your recommendation.
+
+   Set the Status to `Action list waiting for approval`.
+5. **Stop: the user approves the list of tickets.** Show it, and change it until the user agrees. Then set the Status to `Approved`.
 6. **Create the tickets.**
-   - **With Linear:** the parent, then each ticket inside it, with the blocking relations, in {{OWNER_NAME}}'s voice (`rules/authorship.md`).
-   - **Without Linear:** nothing to create. The parent is the plan answer; each ticket gets the next `TASK-<n>` and is its spec file (step 7). The action list in the plan answer is the ticket list and holds what blocks what.
-7. **Write one spec per ticket** from `.agents/templates/specs/default.md`, Agent `Builder`, Status `Approved`, "Approved by" copied from the action list. Fill "What exists already" with what you found, and "Files" with each file the ticket creates or changes and its one responsibility. Save each in `specs/`.
-8. Set the plan's Status to `Tickets created`, with the ticket links or spec paths.
-9. **Check the kit is on the base branch:** `.agents/` exists on `<remote>/<base_branch>` (`rules/git-safety.md`). Without a clone, ask GitHub: `gh api repos/<owner>/<repo>/contents/.agents?ref=<base_branch>` (the repo must be attached to the session). Also compare `.agents/KIT_VERSION` with the kit's version: older means `/kit-sync` is the first blocker, before any builder starts, unless every newer version in the kit's `CHANGELOG.md` says `Sync: not needed`. If `.agents/` is missing but the setup PR is open, read the kit from that PR's branch, and make the setup ticket the blocker of every ticket: builders start on top of its branch (a stack). The setup is local only (a setup spec that says `Local only, not pushed`): read the kit from that branch on this computer, and say that the branch must be pushed before a ticket can open a PR. No setup at all: `/kit-setup` is the blocker.
+   - **With Linear:** create the parent, then each ticket inside it, with what blocks what. Write them in the user's voice (`rules/authorship.md`). Rename the plan file to the parent's Linear id.
+   - **Without Linear:** there is nothing to create. The plan is the parent ticket, and each spec of step 7 is a ticket with the next `<id_prefix>-<n>`.
+7. **Write one spec per ticket** from `.agents/templates/specs/default.md`, in `specs/`: Agent `Builder`, Status `Approved`, because approving the list approves the specs. Fill "What exists already" with what you found, and "Files" with each file the ticket creates or changes and its one responsibility.
+8. **Finish the plan file:** Status `Tickets created`, with the link or the spec path of each ticket.
+
+## When the tickets already exist
+Sometimes the user does not bring an idea to divide, but tickets that are already defined. Example: "Write the specs for `ABC-2`, the style library, and `ABC-3`, the tests." There is nothing to model or divide, so there is no plan file and no parent ticket.
+
+1. With Linear, check that each ticket exists. Never invent an id.
+2. Write one spec per ticket, as step 7 says, but with Status `Draft`. Add a "Decisions" table: each open choice, its options and your recommendation.
+3. **Stop: the user approves the specs.** Then set each Status to `Approved`.
 
 ## Then
 Refresh the workflow page: follow `skills/workflow-page/SKILL.md` for this repo (`rules/workflow-files.md`, rule 9). Say in the hand back that the page is updated, with its link.
 
 ## Hand back
-To {{OWNER_NAME}} and the coordinator: the parent ticket, the tickets, which are unblocked now, and the spec paths.
+To the user and the coordinator: the parent ticket, the tickets, which are unblocked now, and the spec paths.
 
 ## Never
-- Never create a ticket before the action list is approved. Draft specs for tickets {{OWNER_NAME}} named are allowed.
+- Never create a ticket before the action list is approved. The one exception is "When the tickets already exist": there you write Draft specs.
 - Never write code or open a branch.

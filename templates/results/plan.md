@@ -1,7 +1,7 @@
 # Plan {{ID}} - {{FEATURE}} (v{{n}})
 
 **Status:** {{Modeling | Action list waiting for approval | Approved | Tickets created}}
-**Date:** {{DATE}} · **Approved by:** {{empty until approved}}
+**Date:** {{DATE}}
 **Work mode:** {{One PR per ticket | Feature branch}}
 
 ## Context you need before reading
@@ -11,7 +11,7 @@
 {{What a person can do when it is done.}}
 
 ## Assumptions
-{{What you take as true without asking, one per line. {{OWNER_NAME}} confirms or corrects them.}}
+{{What you take as true without asking, one per line. The user confirms or corrects them.}}
 
 ## Data model
 {{The things the feature works with (for example: product, cart, cart item), their fields with type and limits, and how they relate. Where the data lives (`rules/code-design.md`, R11). A small diagram when it helps.}}
@@ -63,7 +63,7 @@
 ## Decisions
 {{Each choice, and why.}}
 
-## Questions for {{OWNER_NAME}}
+## Questions for the user
 {{One per line. Mark an answered question with its answer and the time, and keep it in the list. A question that no longer matters is struck through, with why.}}
 
 ## Status
